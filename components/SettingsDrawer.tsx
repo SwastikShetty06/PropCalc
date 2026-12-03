@@ -41,7 +41,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                   Property GST Percentage
                 </label>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                  Default is 12% (5% for Sheetal Sangam)
+                  Default is 12%
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

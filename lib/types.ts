@@ -19,67 +19,6 @@ export interface CalculationInputs {
   // Brokerage configuration (Calculated strictly on AGV)
   brokeragePercent: number;    // default 3.5%
   brokerageGstPercent?: number; // default 18%
-  cumulativeSoldSqFt?: number; // for ladder tier detection
-}
-
-export type SheetalPaymentScheme = 'CLP' | '30_70';
-
-export interface SheetalUnitConfig {
-  id: string;
-  carpetArea: number;
-  bhkLabel: string;
-  rates: {
-    CLP: number;    // 30,500
-    '30_70': number; // 32,500
-  };
-}
-
-export interface SheetalCostBreakdown {
-  carpetArea: number;
-  ratePerSqFt: number;
-  scheme: SheetalPaymentScheme;
-  agreementValue: number;
-  stampDutyPercent: number;
-  stampDutyAmount: number;
-  registrationAmount: number;
-  legalChargesAmount: number;
-  gstPercent: number;
-  gstAmount: number;
-  carParkingAmount: number;
-  devChargesAmount: number;
-  grandTotal: number;
-  amountInWords: string;
-  
-  // Payment schedule breakdown
-  schedule: {
-    nowPercent: number;
-    nowAmount: number;
-    nowGst: number;
-    nowTotal: number;
-    possessionPercent?: number;
-    possessionAmount?: number;
-    possessionGst?: number;
-    possessionTotal?: number;
-    notes: string;
-  };
-  
-  // CP Brokerage & GST on Brokerage
-  brokeragePercent: number;
-  brokerageAmount: number;
-  brokerageGstPercent: number; // 18%
-  brokerageGstAmount: number;
-  brokerageTotalPayout: number;
-  brokerageTotalInWords: string;
-}
-
-export interface BrokerageLadderTier {
-  id: string;
-  percent: number;
-  rangeLabel: string;
-  minSqFt: number;
-  maxSqFt: number | null;
-  description: string;
-  color: string;
 }
 
 export interface CostBreakdownItem {
@@ -110,7 +49,7 @@ export interface CalculationResult {
   items: CostBreakdownItem[];
   amountInWords: string;
 
-  // Channel Partner Brokerage details & GST on Brokerage (18%)
+  // Brokerage details & GST on Brokerage (18%)
   brokeragePercent: number;
   brokerageAmount: number;
   brokerageGstPercent: number;
@@ -118,7 +57,6 @@ export interface CalculationResult {
   brokerageTotalPayout: number;
   brokerageInWords: string;
   brokerageTotalInWords: string;
-  applicableTier: BrokerageLadderTier;
 }
 
 export interface SavedQuote {
@@ -135,16 +73,3 @@ export interface SavedQuote {
   createdAt: string;
   updatedAt: string;
 }
-
-export interface ReceivedDocument {
-  id: string;
-  title: string;
-  codeName: string;
-  category: 'Legal' | 'Statutory' | 'Authority' | 'Technical';
-  status: 'Received' | 'In Process' | 'Available on Request';
-  dateReceived?: string;
-  description: string;
-  notes?: string;
-}
-
-export type PropertyDocument = ReceivedDocument;

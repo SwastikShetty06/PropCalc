@@ -2,80 +2,7 @@ import {
   CalculationInputs,
   CalculationResult,
   CostBreakdownItem,
-  BrokerageLadderTier,
-  SheetalPaymentScheme,
-  SheetalUnitConfig,
-  SheetalCostBreakdown,
 } from './types';
-
-export const SHEETAL_SANGAM_UNITS: SheetalUnitConfig[] = [
-  {
-    id: 'unit_585',
-    carpetArea: 585,
-    bhkLabel: '2 BHK (Compact)',
-    rates: {
-      CLP: 30500,
-      '30_70': 32500,
-    },
-  },
-  {
-    id: 'unit_690',
-    carpetArea: 690,
-    bhkLabel: '2 BHK (Spacious)',
-    rates: {
-      CLP: 30500,
-      '30_70': 32500,
-    },
-  },
-  {
-    id: 'unit_710',
-    carpetArea: 710,
-    bhkLabel: '3 BHK (Premium)',
-    rates: {
-      CLP: 30500,
-      '30_70': 32500,
-    },
-  },
-];
-
-export const BROKERAGE_LADDER_TIERS: BrokerageLadderTier[] = [
-  {
-    id: 'tier_1',
-    percent: 3.5,
-    rangeLabel: '0 to 5,000 sq. ft.',
-    minSqFt: 0,
-    maxSqFt: 5000,
-    description: 'Base Tier Partnership',
-    color: '#3b82f6',
-  },
-  {
-    id: 'tier_2',
-    percent: 4.0,
-    rangeLabel: '5,001 to 10,000 sq. ft.',
-    minSqFt: 5001,
-    maxSqFt: 10000,
-    description: 'Silver Growth Tier',
-    color: '#eab308',
-  },
-  {
-    id: 'tier_3',
-    percent: 4.5,
-    rangeLabel: '10,001 to 15,000 sq. ft.',
-    minSqFt: 10001,
-    maxSqFt: 15000,
-    description: 'Gold Performance Tier',
-    color: '#f97316',
-  },
-  {
-    id: 'tier_4',
-    percent: 5.0,
-    rangeLabel: '15,001 sq. ft. & above',
-    minSqFt: 15001,
-    maxSqFt: null,
-    description: 'Platinum Elite Tier',
-    color: '#ef4444',
-  },
-];
 
 export const DEFAULT_INPUTS: CalculationInputs = {
   carpetArea: 668,
@@ -94,7 +21,6 @@ export const DEFAULT_INPUTS: CalculationInputs = {
   devChargesPsfRate: 800,
   brokeragePercent: 3.5,
   brokerageGstPercent: 18, // 18% GST on brokerage invoice
-  cumulativeSoldSqFt: 668,
 };
 
 /**
@@ -202,21 +128,7 @@ export function numberToIndianWords(num: number): string {
 }
 
 /**
- * Determine ladder tier based on sold square footage
- */
-export function getTierForVolume(sqFt: number): BrokerageLadderTier {
-  for (const tier of BROKERAGE_LADDER_TIERS) {
-    if (tier.maxSqFt === null) {
-      if (sqFt >= tier.minSqFt) return tier;
-    } else if (sqFt >= tier.minSqFt && sqFt <= tier.maxSqFt) {
-      return tier;
-    }
-  }
-  return BROKERAGE_LADDER_TIERS[0];
-}
-
-/**
- * Pure calculation function for all cost sheet and Channel Partner brokerage components
+ * Pure calculation function for all cost sheet and brokerage components
  */
 export function calculateAll(inputs: CalculationInputs): CalculationResult {
   const carpetArea = Number(inputs.carpetArea) || 0;
@@ -265,13 +177,12 @@ export function calculateAll(inputs: CalculationInputs): CalculationResult {
   // 7. Grand Total
   const grandTotal = agreementValue + gstAmount + stampDutyAmount + regLegalCharges + devChargesAmount + carParkingAmount;
 
-  // 8. Channel Partner Brokerage & GST on Brokerage (STRICTLY ON AGV)
-  const brokeragePercent = Number(inputs.brokeragePercent) || 3.5;
-  const brokerageGstPercent = Number(inputs.brokerageGstPercent) || 18;
+  // 8. Brokerage & GST on Brokerage (on AGV)
+  const brokeragePercent = inputs.brokeragePercent !== undefined && !isNaN(Number(inputs.brokeragePercent)) ? Number(inputs.brokeragePercent) : 3.5;
+  const brokerageGstPercent = inputs.brokerageGstPercent !== undefined && !isNaN(Number(inputs.brokerageGstPercent)) ? Number(inputs.brokerageGstPercent) : 18;
   const brokerageAmount = Math.round(agreementValue * (brokeragePercent / 100));
   const brokerageGstAmount = Math.round(brokerageAmount * (brokerageGstPercent / 100));
   const brokerageTotalPayout = brokerageAmount + brokerageGstAmount;
-  const applicableTier = getTierForVolume(inputs.cumulativeSoldSqFt || carpetArea);
 
   // Line items
   const items: CostBreakdownItem[] = [
@@ -352,105 +263,6 @@ export function calculateAll(inputs: CalculationInputs): CalculationResult {
     brokerageGstAmount,
     brokerageTotalPayout,
     brokerageInWords: numberToIndianWords(brokerageAmount),
-    brokerageTotalInWords: numberToIndianWords(brokerageTotalPayout),
-    applicableTier,
-  };
-}
-
-/**
- * Dedicated calculation helper for Sheetal Sangam Residential Project
- */
-export function calculateSheetalCost(
-  carpetArea: number,
-  scheme: SheetalPaymentScheme = 'CLP',
-  customRate?: number,
-  customParking: number = 1200000,
-  customDevCharges: number = 555000,
-  brokeragePercent: number = 3.5,
-  brokerageGstPercent: number = 18
-): SheetalCostBreakdown {
-  const baseRate = customRate ?? (scheme === 'CLP' ? 30500 : 32500);
-  const agreementValue = Math.round(carpetArea * baseRate);
-  
-  const stampDutyPercent = 6;
-  const stampDutyAmount = Math.round(agreementValue * 0.06);
-  
-  const registrationAmount = 30000;
-  const legalChargesAmount = 20000;
-  
-  const gstPercent = 5;
-  const gstAmount = Math.round(agreementValue * 0.05);
-  
-  const carParkingAmount = customParking;
-  const devChargesAmount = customDevCharges;
-  
-  const grandTotal = agreementValue + stampDutyAmount + registrationAmount + legalChargesAmount + gstAmount + carParkingAmount + devChargesAmount;
-
-  // Payment Schedule
-  let schedule: SheetalCostBreakdown['schedule'];
-  if (scheme === 'CLP') {
-    const nowPercent = 10;
-    const nowAmount = Math.round(agreementValue * 0.10);
-    const nowGst = Math.round(nowAmount * 0.05);
-    const nowTotal = nowAmount + nowGst;
-    schedule = {
-      nowPercent,
-      nowAmount,
-      nowGst,
-      nowTotal,
-      notes: 'Rest as per Construction Linked Plan (CLP)',
-    };
-  } else {
-    // 30:70 Scheme
-    const nowPercent = 30;
-    const nowAmount = Math.round(agreementValue * 0.30);
-    const nowGst = Math.round(nowAmount * 0.05);
-    const nowTotal = nowAmount + nowGst;
-    
-    const possessionPercent = 70;
-    const possessionAmount = Math.round(agreementValue * 0.70);
-    const possessionGst = Math.round(possessionAmount * 0.05);
-    const possessionTotal = possessionAmount + possessionGst;
-    
-    schedule = {
-      nowPercent,
-      nowAmount,
-      nowGst,
-      nowTotal,
-      possessionPercent,
-      possessionAmount,
-      possessionGst,
-      possessionTotal,
-      notes: '30% Now booking & 70% on Possession milestone',
-    };
-  }
-
-  // Brokerage + 18% GST on Brokerage
-  const brokerageAmount = Math.round(agreementValue * (brokeragePercent / 100));
-  const brokerageGstAmount = Math.round(brokerageAmount * (brokerageGstPercent / 100));
-  const brokerageTotalPayout = brokerageAmount + brokerageGstAmount;
-
-  return {
-    carpetArea,
-    ratePerSqFt: baseRate,
-    scheme,
-    agreementValue,
-    stampDutyPercent,
-    stampDutyAmount,
-    registrationAmount,
-    legalChargesAmount,
-    gstPercent,
-    gstAmount,
-    carParkingAmount,
-    devChargesAmount,
-    grandTotal,
-    amountInWords: numberToIndianWords(grandTotal),
-    schedule,
-    brokeragePercent,
-    brokerageAmount,
-    brokerageGstPercent,
-    brokerageGstAmount,
-    brokerageTotalPayout,
     brokerageTotalInWords: numberToIndianWords(brokerageTotalPayout),
   };
 }
