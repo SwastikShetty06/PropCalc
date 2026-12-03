@@ -89,7 +89,7 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
                 className="table-input-pill"
                 value={inputs.carpetArea || ''}
                 onChange={(e) => handleCarpetChange(e.target.value)}
-                placeholder="668"
+                placeholder="760"
               />
               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>sq.ft</span>
             </div>
@@ -110,7 +110,7 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
                 style={{ width: '110px' }}
                 value={inputs.ratePerSqFt ? inputs.ratePerSqFt.toLocaleString('en-IN') : ''}
                 onChange={(e) => handleRateChange(e.target.value)}
-                placeholder="25,000"
+                placeholder="21,000"
               />
             </div>
           </div>

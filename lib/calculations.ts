@@ -5,8 +5,8 @@ import {
 } from './types';
 
 export const DEFAULT_INPUTS: CalculationInputs = {
-  carpetArea: 668,
-  ratePerSqFt: 25000,
+  carpetArea: 760,
+  ratePerSqFt: 21000,
   gstPercent: 12,
   stampDutyPercent: 6,
   regCharges: 30000,

@@ -3,7 +3,7 @@ import { DEFAULT_INPUTS } from './calculations';
 
 const STORAGE_KEYS = {
   SAVED_QUOTES: 'propcalc_saved_quotes_v3',
-  LAST_INPUTS: 'propcalc_last_inputs_v3',
+  LAST_INPUTS: 'propcalc_last_inputs_v4',
 };
 
 export function getSavedQuotes(): SavedQuote[] {
