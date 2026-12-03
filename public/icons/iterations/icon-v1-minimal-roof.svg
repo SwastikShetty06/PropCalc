@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#090d16" />
+  <!-- Minimalist single-stroke roofline -->
+  <path d="M116 218 L256 108 L396 218" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Clean centered Rupee symbol -->
+  <text x="256" y="388" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="192" font-weight="800" fill="#10b981" text-anchor="middle">₹</text>
+</svg>

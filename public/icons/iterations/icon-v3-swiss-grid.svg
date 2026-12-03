@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#090d16" />
+  <!-- Swiss 2x2 Minimalist Calc Grid -->
+  <rect x="108" y="108" width="134" height="134" rx="28" fill="#1e293b" />
+  <rect x="270" y="108" width="134" height="134" rx="28" fill="#1e293b" />
+  <rect x="108" y="270" width="134" height="134" rx="28" fill="#1e293b" />
+  <rect x="270" y="270" width="134" height="134" rx="28" fill="#2563eb" />
+  <!-- Minimalist symbols -->
+  <text x="175" y="202" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="80" font-weight="800" fill="#ffffff" text-anchor="middle">₹</text>
+  <text x="337" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="68" font-weight="700" fill="#94a3b8" text-anchor="middle">%</text>
+  <path d="M148 352 L175 326 L202 352" fill="none" stroke="#94a3b8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="337" y="362" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="88" font-weight="800" fill="#ffffff" text-anchor="middle">=</text>
+</svg>

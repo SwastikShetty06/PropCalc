@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#111113" />
+  <!-- Single-line Gold House Crest -->
+  <path d="M108 232 L256 106 L404 232 V396 H108 Z" fill="none" stroke="#f59e0b" stroke-width="24" stroke-linejoin="round" />
+  <!-- Centered Rupee -->
+  <text x="256" y="344" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="164" font-weight="800" fill="#f59e0b" text-anchor="middle">₹</text>
+</svg>

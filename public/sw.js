@@ -1,16 +1,20 @@
-const CACHE_NAME = 'propcalc-v1';
+const CACHE_NAME = 'propcalc-v2';
 
-const STATIC_ASSETS = [
-  '/',
-  '/manifest.json',
-  '/icons/icon.svg',
-  '/favicon.ico'
+const scopeUrl = (path) => new URL(path, self.registration.scope).href;
+
+const getStaticAssets = () => [
+  scopeUrl('./'),
+  scopeUrl('./manifest.json'),
+  scopeUrl('./icons/icon-192.png'),
+  scopeUrl('./icons/icon-512.png'),
+  scopeUrl('./icons/icon.svg'),
+  scopeUrl('./favicon.ico'),
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
+      return cache.addAll(getStaticAssets());
     }).then(() => self.skipWaiting())
   );
 });
@@ -67,7 +71,7 @@ self.addEventListener('fetch', (event) => {
         .catch(() => {
           // If offline and request is for page navigation, return root cached page
           if (event.request.mode === 'navigate') {
-            return caches.match('/');
+            return caches.match(scopeUrl('./'));
           }
           return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
         });

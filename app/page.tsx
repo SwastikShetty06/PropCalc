@@ -14,6 +14,7 @@ import { TableCalculator } from '@/components/TableCalculator';
 import { ShareModal } from '@/components/ShareModal';
 import { SettingsDrawer } from '@/components/SettingsDrawer';
 import { PrintTemplate } from '@/components/PrintTemplate';
+import { PwaInstallBannerAndDialog, PwaInstallTopbarButton } from '@/components/PwaInstallPrompt';
 import { ServiceWorkerManager } from './sw-register';
 import {
   Share2,
@@ -75,6 +76,8 @@ export default function Home() {
           <div className="topbar-actions">
             <ServiceWorkerManager />
 
+            <PwaInstallTopbarButton />
+
             <button
               className="btn-icon"
               onClick={() => setIsSettingsOpen(true)}
@@ -84,6 +87,8 @@ export default function Home() {
             </button>
           </div>
         </header>
+
+        <PwaInstallBannerAndDialog />
 
         {/* Main Custom Calc View */}
         <TableCalculator

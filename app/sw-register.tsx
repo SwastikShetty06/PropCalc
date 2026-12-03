@@ -17,8 +17,9 @@ export function ServiceWorkerManager() {
 
       // Register Service Worker silently in background
       if ('serviceWorker' in navigator) {
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
         navigator.serviceWorker
-          .register('/sw.js')
+          .register(`${basePath}/sw.js`, { scope: `${basePath}/` })
           .then((reg) => {
             console.log('Service Worker registered:', reg.scope);
           })
