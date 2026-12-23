@@ -15,17 +15,18 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
   result,
   onChange,
 }) => {
-  const [brokerageInput, setBrokerageInput] = useState<string>(
-    String(inputs.brokeragePercent ?? 3.5)
+  const [currentPctInput, setCurrentPctInput] = useState<string>(
+    String(inputs.currentPaymentPercent ?? 10)
   );
 
   useEffect(() => {
-    const parsed = parseFloat(brokerageInput);
-    if (isNaN(parsed) ? inputs.brokeragePercent !== 0 : parsed !== inputs.brokeragePercent) {
-      setBrokerageInput(String(inputs.brokeragePercent));
+    const val = inputs.currentPaymentPercent ?? 10;
+    const parsed = parseFloat(currentPctInput);
+    if (isNaN(parsed) ? val !== 0 : parsed !== val) {
+      setCurrentPctInput(String(val));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputs.brokeragePercent]);
+  }, [inputs.currentPaymentPercent]);
 
   const updateInput = (key: keyof CalculationInputs, value: any) => {
     onChange({
@@ -34,11 +35,11 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
     });
   };
 
-  const handleBrokerageChange = (val: string) => {
+  const handleCurrentPctChange = (val: string) => {
     if (!/^\d*\.?\d*$/.test(val)) return;
-    setBrokerageInput(val);
+    setCurrentPctInput(val);
     const parsed = parseFloat(val);
-    updateInput('brokeragePercent', isNaN(parsed) ? 0 : parsed);
+    updateInput('currentPaymentPercent', isNaN(parsed) ? 0 : Math.min(100, parsed));
   };
 
   const handleCarpetChange = (val: string) => {
@@ -60,6 +61,25 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
     const num = Number(val.replace(/[^0-9]/g, '')) || 0;
     updateInput('useCustomParking', true);
     updateInput('carParkingCustomAmount', num);
+  };
+
+  const allPlusPlusChecked = Boolean(
+    inputs.currentPaymentIncludeGst &&
+      inputs.currentPaymentIncludeStampDuty &&
+      inputs.currentPaymentIncludeCarParking &&
+      inputs.currentPaymentIncludeRegLegal &&
+      inputs.currentPaymentIncludeDevCharges
+  );
+
+  const toggleAllPlusPlus = (checked: boolean) => {
+    onChange({
+      ...inputs,
+      currentPaymentIncludeGst: checked,
+      currentPaymentIncludeStampDuty: checked,
+      currentPaymentIncludeCarParking: checked,
+      currentPaymentIncludeRegLegal: checked,
+      currentPaymentIncludeDevCharges: checked,
+    });
   };
 
   return (
@@ -226,113 +246,183 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
         </div>
       </div>
 
-      {/* Brokerage Section */}
-      <div
-        className="sheet-card"
-        style={{
-          border: '1.5px solid #0f172a',
-          background: '#ffffff',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-primary)' }}>
-            Brokerage
-          </span>
+      {/* Current Payment Section (After Current Cost Sheet) */}
+      <div className="sheet-card">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '12px',
+            paddingBottom: '10px',
+            borderBottom: '2px solid var(--border-strong)',
+          }}
+        >
+          <div>
+            <span style={{ fontSize: '15px', fontWeight: 900, textTransform: 'uppercase', color: 'var(--text-primary)' }}>
+              Current Payment
+            </span>
+            <span className="row-subnote">Calculated on Agreement Value (AGV)</span>
+          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>Rate:</span>
             <input
               type="text"
               inputMode="decimal"
-              aria-label="Brokerage percentage"
+              aria-label="Current payment percentage of AGV"
               style={{
                 width: '64px',
                 textAlign: 'right',
-                padding: '4px 6px',
+                padding: '5px 8px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '14px',
                 fontWeight: 800,
                 border: '1px solid var(--border-subtle)',
                 borderRadius: '4px',
-                background: '#ffffff',
+                background: 'var(--bg-subtle)',
                 color: 'var(--text-primary)',
               }}
-              value={brokerageInput}
-              onChange={(e) => handleBrokerageChange(e.target.value)}
+              value={currentPctInput}
+              onChange={(e) => handleCurrentPctChange(e.target.value)}
             />
-            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>%</span>
-            {inputs.brokeragePercent !== 3.5 && (
-              <button
-                type="button"
-                className="rate-badge-btn"
-                onClick={() => {
-                  setBrokerageInput('3.5');
-                  updateInput('brokeragePercent', 3.5);
-                }}
-              >
-                3.5%
-              </button>
-            )}
+            <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>% of AGV</span>
           </div>
         </div>
 
-        {/* Brokerage Calculation Box */}
-        <div
-          style={{
-            background: '#f8fafc',
-            border: '1px solid var(--border-hairline)',
-            borderRadius: 'var(--radius-sm)',
-            padding: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-              Base AGV: <strong>{formatIndianCurrency(result.agreementValue)}</strong>
-            </span>
-          </div>
-
-          {/* Line items for Brokerage and GST on Brokerage */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px dashed var(--border-hairline)', paddingTop: '8px', marginBottom: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Brokerage ({result.brokeragePercent}%):</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{formatIndianCurrency(result.brokerageAmount)}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>+ GST on Brokerage ({result.brokerageGstPercent}%):</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#3b82f6' }}>{formatIndianCurrency(result.brokerageGstAmount)}</span>
-            </div>
-          </div>
-
-          {/* Total Brokerage Payout */}
-          <div
-            style={{
-              borderTop: '2px solid #0f172a',
-              paddingTop: '8px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-primary)' }}>
-                Total Brokerage (Incl. GST)
-              </div>
-              <div style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600, marginTop: '2px' }}>
-                {result.brokerageTotalInWords}
-              </div>
-            </div>
-
-            <div
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '20px',
-                fontWeight: 900,
-                color: '#16a34a',
+        {/* Quick % presets */}
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+          {[5, 10, 15, 20, 25, 50].map((pct) => (
+            <button
+              key={pct}
+              type="button"
+              className={`rate-badge-btn ${result.currentPaymentPercent === pct ? 'active' : ''}`}
+              onClick={() => {
+                setCurrentPctInput(String(pct));
+                updateInput('currentPaymentPercent', pct);
               }}
             >
-              {formatIndianCurrency(result.brokerageTotalPayout)}
-            </div>
+              {pct}%
+            </button>
+          ))}
+        </div>
+
+        {/* AGV Portion */}
+        <div className="table-row" style={{ background: '#f8fafc' }}>
+          <div className="row-label-col">
+            <span>{result.currentPaymentPercent}% of AGV</span>
           </div>
+          <div className="row-dash-col">—</div>
+          <div className="row-value-col">
+            <span className="row-calc-value">{formatIndianCurrency(result.currentPaymentAgvAmount)}</span>
+          </div>
+        </div>
+
+        {/* Plus-Plus (++) Checkboxes */}
+        <div style={{ marginTop: '12px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              Include ++ Charges
+            </span>
+            <button
+              type="button"
+              className="rate-badge-btn"
+              onClick={() => toggleAllPlusPlus(!allPlusPlusChecked)}
+            >
+              {allPlusPlusChecked ? 'Uncheck All ++' : 'Include All ++'}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <label className="table-row" style={{ cursor: 'pointer', padding: '8px' }}>
+              <div className="row-label-col">
+                <input
+                  type="checkbox"
+                  checked={Boolean(inputs.currentPaymentIncludeGst)}
+                  onChange={(e) => updateInput('currentPaymentIncludeGst', e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#090d16', cursor: 'pointer' }}
+                />
+                <span>GST ({inputs.gstPercent}%)</span>
+              </div>
+              <div className="row-value-col">
+                <span className="row-calc-value">{formatIndianCurrency(result.gstAmount)}</span>
+              </div>
+            </label>
+
+            <label className="table-row" style={{ cursor: 'pointer', padding: '8px' }}>
+              <div className="row-label-col">
+                <input
+                  type="checkbox"
+                  checked={Boolean(inputs.currentPaymentIncludeStampDuty)}
+                  onChange={(e) => updateInput('currentPaymentIncludeStampDuty', e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#090d16', cursor: 'pointer' }}
+                />
+                <span>Stamp Duty ({inputs.stampDutyPercent}%)</span>
+              </div>
+              <div className="row-value-col">
+                <span className="row-calc-value">{formatIndianCurrency(result.stampDutyAmount)}</span>
+              </div>
+            </label>
+
+            <label className="table-row" style={{ cursor: 'pointer', padding: '8px' }}>
+              <div className="row-label-col">
+                <input
+                  type="checkbox"
+                  checked={Boolean(inputs.currentPaymentIncludeCarParking)}
+                  onChange={(e) => updateInput('currentPaymentIncludeCarParking', e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#090d16', cursor: 'pointer' }}
+                />
+                <span>Car Parking</span>
+              </div>
+              <div className="row-value-col">
+                <span className="row-calc-value">{formatIndianCurrency(result.carParkingAmount)}</span>
+              </div>
+            </label>
+
+            <label className="table-row" style={{ cursor: 'pointer', padding: '8px' }}>
+              <div className="row-label-col">
+                <input
+                  type="checkbox"
+                  checked={Boolean(inputs.currentPaymentIncludeRegLegal)}
+                  onChange={(e) => updateInput('currentPaymentIncludeRegLegal', e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#090d16', cursor: 'pointer' }}
+                />
+                <span>Reg &amp; Legal Charges</span>
+              </div>
+              <div className="row-value-col">
+                <span className="row-calc-value">{formatIndianCurrency(result.regLegalCharges)}</span>
+              </div>
+            </label>
+
+            <label className="table-row" style={{ cursor: 'pointer', padding: '8px' }}>
+              <div className="row-label-col">
+                <input
+                  type="checkbox"
+                  checked={Boolean(inputs.currentPaymentIncludeDevCharges)}
+                  onChange={(e) => updateInput('currentPaymentIncludeDevCharges', e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#090d16', cursor: 'pointer' }}
+                />
+                <span>Development Charges</span>
+              </div>
+              <div className="row-value-col">
+                <span className="row-calc-value">{formatIndianCurrency(result.devChargesAmount)}</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div className="table-divider-solid" />
+
+        {/* Current Payable Total */}
+        <div className="total-row">
+          <div className="total-label-text" style={{ fontSize: '15px' }}>Current Payable</div>
+          <div className="total-equal-sign">=</div>
+          <div className="total-number-display" style={{ color: '#2563eb' }}>
+            {formatIndianCurrency(result.currentPaymentTotal)}
+          </div>
+        </div>
+
+        <div className="total-words-box" style={{ marginBottom: 0, borderBottom: 'none' }}>
+          {result.currentPaymentInWords}
         </div>
       </div>
     </div>

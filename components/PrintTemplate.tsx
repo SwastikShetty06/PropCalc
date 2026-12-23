@@ -13,6 +13,7 @@ interface PrintTemplateProps {
 export const PrintTemplate: React.FC<PrintTemplateProps> = ({
   customInputs,
   customResult,
+  projectName,
 }) => {
   const [formattedDateTime, setFormattedDateTime] = useState<string>('');
 
@@ -33,9 +34,26 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
   // Custom Cost Sheet Print Template
   if (!customResult || !customInputs) return null;
 
+  const trimmedProjectName = projectName?.trim();
+
   return (
     <div className="print-only-container">
-      {/* Cost Sheet Title + Date & Time ONLY */}
+      {/* Optional Project Name above Cost Sheet */}
+      {trimmedProjectName && (
+        <div
+          style={{
+            fontSize: '16px',
+            fontWeight: 800,
+            fontFamily: 'var(--font-sans)',
+            color: '#0f172a',
+            marginBottom: '6px',
+          }}
+        >
+          {trimmedProjectName}
+        </div>
+      )}
+
+      {/* Cost Sheet Title + Date & Time */}
       <div
         style={{
           display: 'flex',
@@ -164,6 +182,118 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
           </tr>
         </tbody>
       </table>
+
+      <div style={{ fontSize: '11px', fontStyle: 'italic', marginTop: '8px', color: '#333333' }}>
+        {customResult.amountInWords}
+      </div>
+
+      {/* Optional Current Payment Print Section */}
+      {customInputs.currentPaymentEnabled && (
+        <div style={{ marginTop: '20px' }}>
+          <div
+            style={{
+              fontSize: '15px',
+              fontWeight: 900,
+              fontFamily: 'var(--font-sans)',
+              textTransform: 'uppercase',
+              paddingBottom: '6px',
+              marginBottom: '8px',
+              borderBottom: '2px solid #000000',
+            }}
+          >
+            CURRENT PAYMENT ({customResult.currentPaymentPercent}% OF AGV)
+          </div>
+
+          <table
+            style={{
+              width: '100%',
+              borderCollapse: 'collapse',
+              fontSize: '13px',
+              fontFamily: 'var(--font-mono)',
+              border: '2px solid #000000',
+            }}
+          >
+            <tbody>
+              <tr style={{ borderBottom: '1px solid #000000' }}>
+                <td style={{ padding: '8px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', fontWeight: 700, border: '1px solid #000000' }}>
+                  {customResult.currentPaymentPercent}% OF AGREEMENT VALUE (AGV)
+                </td>
+                <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, border: '1px solid #000000' }}>
+                  {formatIndianCurrency(customResult.currentPaymentAgvAmount)}
+                </td>
+              </tr>
+
+              {customInputs.currentPaymentIncludeGst && (
+                <tr style={{ borderBottom: '1px solid #000000' }}>
+                  <td style={{ padding: '8px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', border: '1px solid #000000' }}>
+                    GST ({customResult.gstPercent}%)
+                  </td>
+                  <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
+                    {formatIndianCurrency(customResult.gstAmount)}
+                  </td>
+                </tr>
+              )}
+
+              {customInputs.currentPaymentIncludeStampDuty && (
+                <tr style={{ borderBottom: '1px solid #000000' }}>
+                  <td style={{ padding: '8px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', border: '1px solid #000000' }}>
+                    STAMP DUTY ({customResult.stampDutyPercent}%)
+                  </td>
+                  <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
+                    {formatIndianCurrency(customResult.stampDutyAmount)}
+                  </td>
+                </tr>
+              )}
+
+              {customInputs.currentPaymentIncludeCarParking && (
+                <tr style={{ borderBottom: '1px solid #000000' }}>
+                  <td style={{ padding: '8px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', border: '1px solid #000000' }}>
+                    CAR PARKING
+                  </td>
+                  <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
+                    {formatIndianCurrency(customResult.carParkingAmount)}
+                  </td>
+                </tr>
+              )}
+
+              {customInputs.currentPaymentIncludeRegLegal && (
+                <tr style={{ borderBottom: '1px solid #000000' }}>
+                  <td style={{ padding: '8px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', border: '1px solid #000000' }}>
+                    REG &amp; LEGAL CHARGES
+                  </td>
+                  <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
+                    {formatIndianCurrency(customResult.regLegalCharges)}
+                  </td>
+                </tr>
+              )}
+
+              {customInputs.currentPaymentIncludeDevCharges && (
+                <tr style={{ borderBottom: '1px solid #000000' }}>
+                  <td style={{ padding: '8px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', border: '1px solid #000000' }}>
+                    DEVELOPMENT CHARGES
+                  </td>
+                  <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
+                    {formatIndianCurrency(customResult.devChargesAmount)}
+                  </td>
+                </tr>
+              )}
+
+              <tr style={{ borderBottom: '2px solid #000000', fontWeight: 900 }}>
+                <td style={{ padding: '10px 12px', textAlign: 'left', fontFamily: 'var(--font-sans)', fontSize: '14px', fontWeight: 900, border: '1.5px solid #000000' }}>
+                  CURRENT PAYABLE
+                </td>
+                <td style={{ padding: '10px 12px', textAlign: 'right', fontSize: '15px', fontWeight: 900, border: '1.5px solid #000000' }}>
+                  {formatIndianCurrency(customResult.currentPaymentTotal)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style={{ fontSize: '11px', fontStyle: 'italic', marginTop: '6px', color: '#333333' }}>
+            {customResult.currentPaymentInWords}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

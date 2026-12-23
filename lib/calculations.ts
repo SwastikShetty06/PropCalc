@@ -21,6 +21,13 @@ export const DEFAULT_INPUTS: CalculationInputs = {
   devChargesPsfRate: 800,
   brokeragePercent: 3.5,
   brokerageGstPercent: 18, // 18% GST on brokerage invoice
+  currentPaymentEnabled: false,
+  currentPaymentPercent: 10,
+  currentPaymentIncludeGst: false,
+  currentPaymentIncludeStampDuty: false,
+  currentPaymentIncludeCarParking: false,
+  currentPaymentIncludeRegLegal: false,
+  currentPaymentIncludeDevCharges: false,
 };
 
 /**
@@ -184,6 +191,19 @@ export function calculateAll(inputs: CalculationInputs): CalculationResult {
   const brokerageGstAmount = Math.round(brokerageAmount * (brokerageGstPercent / 100));
   const brokerageTotalPayout = brokerageAmount + brokerageGstAmount;
 
+  // 9. Current Payment (% of AGV + optional ++ charges)
+  const currentPaymentPercent = inputs.currentPaymentPercent !== undefined && !isNaN(Number(inputs.currentPaymentPercent))
+    ? Number(inputs.currentPaymentPercent)
+    : 10;
+  const currentPaymentAgvAmount = Math.round(agreementValue * (currentPaymentPercent / 100));
+  const currentPaymentTotal =
+    currentPaymentAgvAmount +
+    (inputs.currentPaymentIncludeGst ? gstAmount : 0) +
+    (inputs.currentPaymentIncludeStampDuty ? stampDutyAmount : 0) +
+    (inputs.currentPaymentIncludeCarParking ? carParkingAmount : 0) +
+    (inputs.currentPaymentIncludeRegLegal ? regLegalCharges : 0) +
+    (inputs.currentPaymentIncludeDevCharges ? devChargesAmount : 0);
+
   // Line items
   const items: CostBreakdownItem[] = [
     {
@@ -264,5 +284,9 @@ export function calculateAll(inputs: CalculationInputs): CalculationResult {
     brokerageTotalPayout,
     brokerageInWords: numberToIndianWords(brokerageAmount),
     brokerageTotalInWords: numberToIndianWords(brokerageTotalPayout),
+    currentPaymentPercent,
+    currentPaymentAgvAmount,
+    currentPaymentTotal,
+    currentPaymentInWords: numberToIndianWords(currentPaymentTotal),
   };
 }

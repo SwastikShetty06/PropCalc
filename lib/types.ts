@@ -19,6 +19,15 @@ export interface CalculationInputs {
   // Brokerage configuration (Calculated strictly on AGV)
   brokeragePercent: number;    // default 3.5%
   brokerageGstPercent?: number; // default 18%
+
+  // Current Payment configuration (% of AGV + optional ++ charges)
+  currentPaymentEnabled?: boolean;
+  currentPaymentPercent?: number;
+  currentPaymentIncludeGst?: boolean;
+  currentPaymentIncludeStampDuty?: boolean;
+  currentPaymentIncludeCarParking?: boolean;
+  currentPaymentIncludeRegLegal?: boolean;
+  currentPaymentIncludeDevCharges?: boolean;
 }
 
 export interface CostBreakdownItem {
@@ -57,6 +66,12 @@ export interface CalculationResult {
   brokerageTotalPayout: number;
   brokerageInWords: string;
   brokerageTotalInWords: string;
+
+  // Current Payment details (% of AGV + selected ++ values)
+  currentPaymentPercent: number;
+  currentPaymentAgvAmount: number;
+  currentPaymentTotal: number;
+  currentPaymentInWords: string;
 }
 
 export interface SavedQuote {

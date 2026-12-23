@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { CalculationInputs, CalculationResult } from '@/lib/types';
 import {
   DEFAULT_INPUTS,
@@ -9,6 +10,8 @@ import {
 import {
   getLastInputs,
   saveLastInputs,
+  getProjectName,
+  saveProjectName,
 } from '@/lib/storage';
 import { TableCalculator } from '@/components/TableCalculator';
 import { ShareModal } from '@/components/ShareModal';
@@ -21,6 +24,8 @@ import {
   Sliders,
   RotateCcw,
   FileText,
+  Calculator,
+  Briefcase,
 } from 'lucide-react';
 
 /* Hallmark · genre: modern-minimal · macrostructure: workbench · theme: cobalt · enrichment: live-interactive · nav: n5 · footer: ft2 */
@@ -42,6 +47,7 @@ export default function Home() {
 
   useEffect(() => {
     setInputs(getLastInputs());
+    setMeta((prev) => ({ ...prev, projectName: getProjectName() }));
   }, []);
 
   const handleInputsChange = (newInputs: CalculationInputs) => {
@@ -49,10 +55,16 @@ export default function Home() {
     saveLastInputs(newInputs);
   };
 
+  const handleProjectNameChange = (name: string) => {
+    setMeta((prev) => ({ ...prev, projectName: name }));
+    saveProjectName(name);
+  };
+
   const handleResetToDefaults = () => {
     setInputs(DEFAULT_INPUTS);
     saveLastInputs(DEFAULT_INPUTS);
     setMeta({ projectName: '', unitNumber: '', clientName: '' });
+    saveProjectName('');
   };
 
   const result: CalculationResult = useMemo(() => {
@@ -90,6 +102,18 @@ export default function Home() {
 
         <PwaInstallBannerAndDialog />
 
+        {/* Navigation Tabs */}
+        <nav className="nav-tab-bar" style={{ maxWidth: contentMaxWidth }} aria-label="Primary Navigation">
+          <Link href="/" className="nav-tab-btn active" style={{ textDecoration: 'none' }}>
+            <Calculator size={15} />
+            <span>Cost Sheet</span>
+          </Link>
+          <Link href="/brokerage" className="nav-tab-btn" style={{ textDecoration: 'none' }}>
+            <Briefcase size={15} />
+            <span>Brokerage</span>
+          </Link>
+        </nav>
+
         {/* Main Custom Calc View */}
         <TableCalculator
           inputs={inputs}
@@ -122,9 +146,9 @@ export default function Home() {
           onClose={() => setIsShareOpen(false)}
           result={result}
           inputs={inputs}
+          onInputsChange={handleInputsChange}
           projectName={meta.projectName}
-          unitNumber={meta.unitNumber}
-          clientName={meta.clientName}
+          onProjectNameChange={handleProjectNameChange}
         />
 
         <SettingsDrawer

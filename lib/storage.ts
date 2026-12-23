@@ -4,6 +4,7 @@ import { DEFAULT_INPUTS } from './calculations';
 const STORAGE_KEYS = {
   SAVED_QUOTES: 'propcalc_saved_quotes_v3',
   LAST_INPUTS: 'propcalc_last_inputs_v4',
+  PROJECT_NAME: 'propcalc_project_name_v1',
 };
 
 export function getSavedQuotes(): SavedQuote[] {
@@ -63,5 +64,23 @@ export function saveLastInputs(inputs: CalculationInputs): void {
     localStorage.setItem(STORAGE_KEYS.LAST_INPUTS, JSON.stringify(inputs));
   } catch (e) {
     console.error('Error storing last inputs', e);
+  }
+}
+
+export function getProjectName(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return localStorage.getItem(STORAGE_KEYS.PROJECT_NAME) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+export function saveProjectName(name: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.PROJECT_NAME, name);
+  } catch (e) {
+    console.error('Error storing project name', e);
   }
 }
