@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   SAVED_QUOTES: 'propcalc_saved_quotes_v3',
   LAST_INPUTS: 'propcalc_last_inputs_v4',
   PROJECT_NAME: 'propcalc_project_name_v1',
+  COST_SHEET_POINTS: 'propcalc_cost_sheet_points_v1',
 };
 
 export function getSavedQuotes(): SavedQuote[] {
@@ -82,5 +83,25 @@ export function saveProjectName(name: string): void {
     localStorage.setItem(STORAGE_KEYS.PROJECT_NAME, name);
   } catch (e) {
     console.error('Error storing project name', e);
+  }
+}
+
+export function getCostSheetPoints(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.COST_SHEET_POINTS);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function saveCostSheetPoints(points: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.COST_SHEET_POINTS, JSON.stringify(points));
+  } catch (e) {
+    console.error('Error storing cost sheet points', e);
   }
 }

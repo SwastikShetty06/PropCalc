@@ -8,12 +8,14 @@ interface PrintTemplateProps {
   customInputs?: CalculationInputs;
   customResult?: CalculationResult;
   projectName?: string;
+  points?: string[];
 }
 
 export const PrintTemplate: React.FC<PrintTemplateProps> = ({
   customInputs,
   customResult,
   projectName,
+  points,
 }) => {
   const [formattedDateTime, setFormattedDateTime] = useState<string>('');
 
@@ -294,6 +296,68 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
           </div>
         </div>
       )}
+
+      {/* Optional Tabular Points / Notes Section at the bottom */}
+      {(() => {
+        const validPoints = (points || []).map((p) => p.trim()).filter(Boolean);
+        if (validPoints.length === 0) return null;
+        return (
+          <div style={{ marginTop: '20px' }}>
+            <div
+              style={{
+                fontSize: '14px',
+                fontWeight: 900,
+                fontFamily: 'var(--font-sans)',
+                textTransform: 'uppercase',
+                paddingBottom: '6px',
+                marginBottom: '8px',
+                borderBottom: '2px solid #000000',
+              }}
+            >
+              NOTES / POINTS
+            </div>
+
+            <table
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                fontSize: '13px',
+                fontFamily: 'var(--font-sans)',
+                border: '2px solid #000000',
+              }}
+            >
+              <tbody>
+                {validPoints.map((pt, idx) => (
+                  <tr key={idx} style={{ borderBottom: '1px solid #000000' }}>
+                    <td
+                      style={{
+                        width: '36px',
+                        padding: '8px 10px',
+                        textAlign: 'center',
+                        fontWeight: 800,
+                        border: '1px solid #000000',
+                        verticalAlign: 'top',
+                      }}
+                    >
+                      {idx + 1}
+                    </td>
+                    <td
+                      style={{
+                        padding: '8px 12px',
+                        textAlign: 'left',
+                        border: '1px solid #000000',
+                        whiteSpace: 'pre-wrap',
+                      }}
+                    >
+                      {pt}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })()}
     </div>
   );
 };

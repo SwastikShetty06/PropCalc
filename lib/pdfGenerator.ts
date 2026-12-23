@@ -10,7 +10,8 @@ function formatPdfCurrency(amount: number): string {
 export function downloadCostSheetPdf(
   inputs: CalculationInputs,
   result: CalculationResult,
-  projectName?: string
+  projectName?: string,
+  points?: string[]
 ): void {
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -162,6 +163,57 @@ export function downloadCostSheetPdf(
     doc.setTextColor(50, 50, 50);
     const cpWordsLines = doc.splitTextToSize(result.currentPaymentInWords, contentWidth);
     doc.text(cpWordsLines, margin, y);
+    y += cpWordsLines.length * 4.5 + 4;
+  }
+
+  // Optional Tabular Points / Notes Section at the bottom
+  const validPoints = (points || []).map((p) => p.trim()).filter(Boolean);
+  if (validPoints.length > 0) {
+    if (y > 255) {
+      doc.addPage();
+      y = 20;
+    } else {
+      y += 4;
+    }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(0, 0, 0);
+    doc.text('NOTES / POINTS', margin, y);
+
+    y += 2.5;
+    doc.setLineWidth(0.5);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 4;
+
+    const indexColWidth = 12;
+    const textColWidth = contentWidth - indexColWidth;
+
+    validPoints.forEach((pt, idx) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      const wrapped = doc.splitTextToSize(pt, textColWidth - 6);
+      const rowHeight = Math.max(8.5, wrapped.length * 4.8 + 4);
+
+      if (y + rowHeight > 280) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(0.25);
+      doc.rect(margin, y, indexColWidth, rowHeight);
+      doc.rect(margin + indexColWidth, y, textColWidth, rowHeight);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(0, 0, 0);
+      doc.text(`${idx + 1}`, margin + indexColWidth / 2, y + 5.8, { align: 'center' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.text(wrapped, margin + indexColWidth + 3, y + 5.8);
+
+      y += rowHeight;
+    });
   }
 
   const safeFileName = trimmedProject

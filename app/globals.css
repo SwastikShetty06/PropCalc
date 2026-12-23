@@ -104,13 +104,13 @@ button:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 12px 100px 12px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(100px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
   width: 100%;
 }
 
 @media (min-width: 640px) {
   .page-container {
-    padding: 20px 20px 100px 20px;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) calc(100px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
   }
 }
 

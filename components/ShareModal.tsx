@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { CalculationResult, CalculationInputs } from '@/lib/types';
 import { formatIndianCurrency } from '@/lib/calculations';
 import { downloadCostSheetPdf } from '@/lib/pdfGenerator';
-import { Printer, Download, X } from 'lucide-react';
+import { Printer, Download, X, Plus, Trash2 } from 'lucide-react';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -14,6 +14,8 @@ interface ShareModalProps {
   onInputsChange: (inputs: CalculationInputs) => void;
   projectName?: string;
   onProjectNameChange?: (name: string) => void;
+  points?: string[];
+  onPointsChange?: (points: string[]) => void;
 }
 
 export const ShareModal: React.FC<ShareModalProps> = ({
@@ -24,6 +26,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   onInputsChange,
   projectName = '',
   onProjectNameChange,
+  points = [],
+  onPointsChange,
 }) => {
   const [pctInput, setPctInput] = useState<string>(
     String(inputs.currentPaymentPercent ?? 10)
@@ -95,9 +99,24 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   };
 
   const handleDownloadPdf = () => {
-    downloadCostSheetPdf(inputs, result, projectName);
+    downloadCostSheetPdf(inputs, result, projectName, points);
   };
 
+  const handleAddPoint = () => {
+    onPointsChange?.([...points, '']);
+  };
+
+  const handleUpdatePoint = (index: number, value: string) => {
+    const next = [...points];
+    next[index] = value;
+    onPointsChange?.(next);
+  };
+
+  const handleRemovePoint = (index: number) => {
+    onPointsChange?.(points.filter((_, i) => i !== index));
+  };
+
+  const validPoints = points.map((p) => p.trim()).filter(Boolean);
   const trimmedProjectName = projectName.trim();
 
   return (
@@ -274,6 +293,75 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                   <span>Dev Charges</span>
                 </label>
               </div>
+            </div>
+          )}
+        </div>
+
+        {/* Optional Notes / Points Section (Saved in Memory) */}
+        <div
+          style={{
+            marginBottom: '14px',
+            padding: '10px 12px',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border-hairline)',
+            borderRadius: 'var(--radius-sm)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: points.length > 0 ? '8px' : '0' }}>
+            <div>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
+                Notes / Points (Optional)
+              </span>
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                Saved automatically — each point appears in a new table row
+              </span>
+            </div>
+            <button
+              type="button"
+              className="rate-badge-btn active"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px' }}
+              onClick={handleAddPoint}
+            >
+              <Plus size={13} />
+              <span>Add Point</span>
+            </button>
+          </div>
+
+          {points.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {points.map((pt, idx) => (
+                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-muted)', width: '18px', textAlign: 'right', flexShrink: 0 }}>
+                    {idx + 1}.
+                  </span>
+                  <input
+                    type="text"
+                    style={{
+                      flex: 1,
+                      background: '#ffffff',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-xs)',
+                      padding: '7px 10px',
+                      fontSize: '13px',
+                      color: 'var(--text-primary)',
+                      outline: 'none',
+                    }}
+                    placeholder={`Enter point ${idx + 1}...`}
+                    value={pt}
+                    onChange={(e) => handleUpdatePoint(idx, e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    style={{ width: '32px', height: '32px', flexShrink: 0, color: '#ef4444' }}
+                    onClick={() => handleRemovePoint(idx)}
+                    aria-label={`Remove point ${idx + 1}`}
+                    title="Remove point"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -537,6 +625,64 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 <div style={{ fontSize: '10px', fontStyle: 'italic', color: '#475569', marginTop: '5px' }}>
                   {result.currentPaymentInWords}
                 </div>
+              </div>
+            )}
+
+            {/* Optional Tabular Points / Notes Preview at the bottom */}
+            {validPoints.length > 0 && (
+              <div style={{ marginTop: '12px' }}>
+                <div
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 900,
+                    textTransform: 'uppercase',
+                    color: '#000000',
+                    paddingBottom: '4px',
+                    marginBottom: '6px',
+                    borderBottom: '1.5px solid #000000',
+                  }}
+                >
+                  NOTES / POINTS
+                </div>
+
+                <table
+                  style={{
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-sans)',
+                    border: '1.5px solid #000000',
+                  }}
+                >
+                  <tbody>
+                    {validPoints.map((pt, idx) => (
+                      <tr key={idx}>
+                        <td
+                          style={{
+                            width: '26px',
+                            padding: '5px 6px',
+                            textAlign: 'center',
+                            fontWeight: 800,
+                            border: '1px solid #000000',
+                            verticalAlign: 'top',
+                          }}
+                        >
+                          {idx + 1}
+                        </td>
+                        <td
+                          style={{
+                            padding: '5px 8px',
+                            textAlign: 'left',
+                            border: '1px solid #000000',
+                            whiteSpace: 'pre-wrap',
+                          }}
+                        >
+                          {pt}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

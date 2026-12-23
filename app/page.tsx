@@ -12,6 +12,8 @@ import {
   saveLastInputs,
   getProjectName,
   saveProjectName,
+  getCostSheetPoints,
+  saveCostSheetPoints,
 } from '@/lib/storage';
 import { TableCalculator } from '@/components/TableCalculator';
 import { ShareModal } from '@/components/ShareModal';
@@ -24,7 +26,6 @@ import {
   Sliders,
   RotateCcw,
   FileText,
-  Calculator,
   Briefcase,
 } from 'lucide-react';
 
@@ -33,6 +34,7 @@ import {
 
 export default function Home() {
   const [inputs, setInputs] = useState<CalculationInputs>(DEFAULT_INPUTS);
+  const [points, setPoints] = useState<string[]>([]);
 
   // Modals
   const [isShareOpen, setIsShareOpen] = useState(false);
@@ -48,6 +50,7 @@ export default function Home() {
   useEffect(() => {
     setInputs(getLastInputs());
     setMeta((prev) => ({ ...prev, projectName: getProjectName() }));
+    setPoints(getCostSheetPoints());
   }, []);
 
   const handleInputsChange = (newInputs: CalculationInputs) => {
@@ -58,6 +61,11 @@ export default function Home() {
   const handleProjectNameChange = (name: string) => {
     setMeta((prev) => ({ ...prev, projectName: name }));
     saveProjectName(name);
+  };
+
+  const handlePointsChange = (newPoints: string[]) => {
+    setPoints(newPoints);
+    saveCostSheetPoints(newPoints);
   };
 
   const handleResetToDefaults = () => {
@@ -142,6 +150,8 @@ export default function Home() {
           onInputsChange={handleInputsChange}
           projectName={meta.projectName}
           onProjectNameChange={handleProjectNameChange}
+          points={points}
+          onPointsChange={handlePointsChange}
         />
 
         <SettingsDrawer
@@ -158,6 +168,7 @@ export default function Home() {
         customInputs={inputs}
         customResult={result}
         projectName={meta.projectName}
+        points={points}
       />
     </>
   );
