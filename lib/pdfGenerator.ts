@@ -134,10 +134,10 @@ export function downloadCostSheetPdf(
     );
 
     if (inputs.currentPaymentIncludeGst) {
-      drawTableRow(`GST (${result.gstPercent}%)`, formatPdfCurrency(result.gstAmount));
+      drawTableRow(`GST (${result.gstPercent}%)`, formatPdfCurrency(result.currentPaymentGstAmount));
     }
     if (inputs.currentPaymentIncludeStampDuty) {
-      drawTableRow(`STAMP DUTY (${result.stampDutyPercent}%)`, formatPdfCurrency(result.stampDutyAmount));
+      drawTableRow(`STAMP DUTY (${result.stampDutyPercent}%)`, formatPdfCurrency(result.currentPaymentStampDutyAmount));
     }
     if (inputs.currentPaymentIncludeCarParking) {
       drawTableRow('CAR PARKING', formatPdfCurrency(result.carParkingAmount));

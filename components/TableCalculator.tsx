@@ -289,23 +289,6 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
           </div>
         </div>
 
-        {/* Quick % presets */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
-          {[5, 10, 15, 20, 25, 50].map((pct) => (
-            <button
-              key={pct}
-              type="button"
-              className={`rate-badge-btn ${result.currentPaymentPercent === pct ? 'active' : ''}`}
-              onClick={() => {
-                setCurrentPctInput(String(pct));
-                updateInput('currentPaymentPercent', pct);
-              }}
-            >
-              {pct}%
-            </button>
-          ))}
-        </div>
-
         {/* AGV Portion */}
         <div className="table-row" style={{ background: '#f8fafc' }}>
           <div className="row-label-col">
@@ -344,7 +327,7 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
                 <span>GST ({inputs.gstPercent}%)</span>
               </div>
               <div className="row-value-col">
-                <span className="row-calc-value">{formatIndianCurrency(result.gstAmount)}</span>
+                <span className="row-calc-value">{formatIndianCurrency(result.currentPaymentGstAmount)}</span>
               </div>
             </label>
 
@@ -359,7 +342,7 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
                 <span>Stamp Duty ({inputs.stampDutyPercent}%)</span>
               </div>
               <div className="row-value-col">
-                <span className="row-calc-value">{formatIndianCurrency(result.stampDutyAmount)}</span>
+                <span className="row-calc-value">{formatIndianCurrency(result.currentPaymentStampDutyAmount)}</span>
               </div>
             </label>
 

@@ -229,7 +229,7 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
                     GST ({customResult.gstPercent}%)
                   </td>
                   <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
-                    {formatIndianCurrency(customResult.gstAmount)}
+                    {formatIndianCurrency(customResult.currentPaymentGstAmount)}
                   </td>
                 </tr>
               )}
@@ -240,7 +240,7 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
                     STAMP DUTY ({customResult.stampDutyPercent}%)
                   </td>
                   <td style={{ padding: '8px 12px', textAlign: 'right', border: '1px solid #000000' }}>
-                    {formatIndianCurrency(customResult.stampDutyAmount)}
+                    {formatIndianCurrency(customResult.currentPaymentStampDutyAmount)}
                   </td>
                 </tr>
               )}

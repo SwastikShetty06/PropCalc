@@ -102,18 +102,6 @@ export default function Home() {
 
         <PwaInstallBannerAndDialog />
 
-        {/* Navigation Tabs */}
-        <nav className="nav-tab-bar" style={{ maxWidth: contentMaxWidth }} aria-label="Primary Navigation">
-          <Link href="/" className="nav-tab-btn active" style={{ textDecoration: 'none' }}>
-            <Calculator size={15} />
-            <span>Cost Sheet</span>
-          </Link>
-          <Link href="/brokerage" className="nav-tab-btn" style={{ textDecoration: 'none' }}>
-            <Briefcase size={15} />
-            <span>Brokerage</span>
-          </Link>
-        </nav>
-
         {/* Main Custom Calc View */}
         <TableCalculator
           inputs={inputs}
@@ -128,6 +116,11 @@ export default function Home() {
               <Share2 size={16} />
               <span>Share Cost Sheet</span>
             </button>
+
+            <Link href="/brokerage" className="btn-sub" style={{ textDecoration: 'none' }}>
+              <Briefcase size={16} />
+              <span>Brokerage</span>
+            </Link>
 
             <button
               className="btn-icon"

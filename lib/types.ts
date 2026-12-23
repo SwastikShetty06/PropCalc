@@ -70,6 +70,8 @@ export interface CalculationResult {
   // Current Payment details (% of AGV + selected ++ values)
   currentPaymentPercent: number;
   currentPaymentAgvAmount: number;
+  currentPaymentGstAmount: number;
+  currentPaymentStampDutyAmount: number;
   currentPaymentTotal: number;
   currentPaymentInWords: string;
 }

@@ -479,7 +479,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                           GST ({result.gstPercent}%)
                         </td>
                         <td style={{ padding: '5px 8px', textAlign: 'right', border: '1px solid #000000' }}>
-                          {formatIndianCurrency(result.gstAmount)}
+                          {formatIndianCurrency(result.currentPaymentGstAmount)}
                         </td>
                       </tr>
                     )}
@@ -489,7 +489,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                           STAMP DUTY ({result.stampDutyPercent}%)
                         </td>
                         <td style={{ padding: '5px 8px', textAlign: 'right', border: '1px solid #000000' }}>
-                          {formatIndianCurrency(result.stampDutyAmount)}
+                          {formatIndianCurrency(result.currentPaymentStampDutyAmount)}
                         </td>
                       </tr>
                     )}

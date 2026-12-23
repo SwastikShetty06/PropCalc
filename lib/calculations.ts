@@ -196,10 +196,12 @@ export function calculateAll(inputs: CalculationInputs): CalculationResult {
     ? Number(inputs.currentPaymentPercent)
     : 10;
   const currentPaymentAgvAmount = Math.round(agreementValue * (currentPaymentPercent / 100));
+  const currentPaymentGstAmount = Math.round(currentPaymentAgvAmount * (gstPercent / 100));
+  const currentPaymentStampDutyAmount = Math.round(currentPaymentAgvAmount * (stampDutyPercent / 100));
   const currentPaymentTotal =
     currentPaymentAgvAmount +
-    (inputs.currentPaymentIncludeGst ? gstAmount : 0) +
-    (inputs.currentPaymentIncludeStampDuty ? stampDutyAmount : 0) +
+    (inputs.currentPaymentIncludeGst ? currentPaymentGstAmount : 0) +
+    (inputs.currentPaymentIncludeStampDuty ? currentPaymentStampDutyAmount : 0) +
     (inputs.currentPaymentIncludeCarParking ? carParkingAmount : 0) +
     (inputs.currentPaymentIncludeRegLegal ? regLegalCharges : 0) +
     (inputs.currentPaymentIncludeDevCharges ? devChargesAmount : 0);
@@ -286,6 +288,8 @@ export function calculateAll(inputs: CalculationInputs): CalculationResult {
     brokerageTotalInWords: numberToIndianWords(brokerageTotalPayout),
     currentPaymentPercent,
     currentPaymentAgvAmount,
+    currentPaymentGstAmount,
+    currentPaymentStampDutyAmount,
     currentPaymentTotal,
     currentPaymentInWords: numberToIndianWords(currentPaymentTotal),
   };
