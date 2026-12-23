@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { CalculationInputs, CalculationResult } from './types';
 import { formatIndianCurrency } from './calculations';
+import { parseFormattedSegments, hasVisiblePointText, FormattedSegment } from './pointFormatting';
 
 function formatPdfCurrency(amount: number): string {
   // Replace ₹ with Rs. because standard PDF Type1 fonts lack the ₹ glyph
@@ -39,10 +40,10 @@ export function downloadCostSheetPdf(
   const trimmedProject = projectName?.trim();
   if (trimmedProject) {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14);
-    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(20);
+    doc.setTextColor(0, 0, 0);
     doc.text(trimmedProject, margin, y);
-    y += 7;
+    y += 8.5;
   }
 
   // Cost Sheet Header
@@ -166,34 +167,62 @@ export function downloadCostSheetPdf(
     y += cpWordsLines.length * 4.5 + 4;
   }
 
-  // Optional Tabular Points / Notes Section at the bottom
-  const validPoints = (points || []).map((p) => p.trim()).filter(Boolean);
+  // Optional Tabular Points Section at the bottom (no heading, no numbering)
+  const validPoints = (points || []).filter((p) => hasVisiblePointText(p));
   if (validPoints.length > 0) {
-    if (y > 255) {
+    if (y > 265) {
       doc.addPage();
       y = 20;
     } else {
-      y += 4;
+      y += 6;
     }
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(0, 0, 0);
-    doc.text('NOTES / POINTS', margin, y);
+    const padX = 4;
+    const maxTextWidth = contentWidth - padX * 2;
+    const lineHeight = 5;
 
-    y += 2.5;
-    doc.setLineWidth(0.5);
-    doc.line(margin, y, pageWidth - margin, y);
-    y += 4;
+    const getFontStyle = (seg: FormattedSegment): string => {
+      if (seg.bold && seg.italic) return 'bolditalic';
+      if (seg.bold) return 'bold';
+      if (seg.italic) return 'italic';
+      return 'normal';
+    };
 
-    const indexColWidth = 12;
-    const textColWidth = contentWidth - indexColWidth;
+    const wrapSegments = (segments: FormattedSegment[]): FormattedSegment[][] => {
+      const lines: FormattedSegment[][] = [[]];
+      let currentLineWidth = 0;
 
-    validPoints.forEach((pt, idx) => {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      const wrapped = doc.splitTextToSize(pt, textColWidth - 6);
-      const rowHeight = Math.max(8.5, wrapped.length * 4.8 + 4);
+      for (const seg of segments) {
+        if (seg.text === '\n') {
+          lines.push([]);
+          currentLineWidth = 0;
+          continue;
+        }
+        doc.setFont('helvetica', getFontStyle(seg));
+        doc.setFontSize(10);
+
+        const tokens = seg.text.split(/(\s+)/);
+        for (const token of tokens) {
+          if (!token) continue;
+          const tokenWidth = doc.getTextWidth(token);
+          if (currentLineWidth + tokenWidth > maxTextWidth && currentLineWidth > 0 && token.trim() !== '') {
+            lines.push([]);
+            currentLineWidth = 0;
+          }
+          const trimmedStart = currentLineWidth === 0 ? token.replace(/^\s+/, '') : token;
+          if (!trimmedStart) continue;
+          const w = doc.getTextWidth(trimmedStart);
+          lines[lines.length - 1].push({ ...seg, text: trimmedStart });
+          currentLineWidth += w;
+        }
+      }
+      return lines;
+    };
+
+    validPoints.forEach((pt) => {
+      const segments = parseFormattedSegments(pt);
+      const lines = wrapSegments(segments);
+      const rowHeight = Math.max(8.5, lines.length * lineHeight + 4);
 
       if (y + rowHeight > 280) {
         doc.addPage();
@@ -201,16 +230,41 @@ export function downloadCostSheetPdf(
       }
 
       doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth(0.25);
-      doc.rect(margin, y, indexColWidth, rowHeight);
-      doc.rect(margin + indexColWidth, y, textColWidth, rowHeight);
+      doc.setLineWidth(0.3);
+      doc.rect(margin, y, contentWidth, rowHeight);
 
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(0, 0, 0);
-      doc.text(`${idx + 1}`, margin + indexColWidth / 2, y + 5.8, { align: 'center' });
+      let textY = y + 5.8;
+      for (const line of lines) {
+        let curX = margin + padX;
+        for (const seg of line) {
+          doc.setFont('helvetica', getFontStyle(seg));
+          doc.setFontSize(10);
+          const segWidth = doc.getTextWidth(seg.text);
 
-      doc.setFont('helvetica', 'normal');
-      doc.text(wrapped, margin + indexColWidth + 3, y + 5.8);
+          if (seg.highlight) {
+            doc.setFillColor(254, 240, 138);
+            doc.rect(curX, textY - 3.6, segWidth, 4.6, 'F');
+          }
+
+          doc.setTextColor(0, 0, 0);
+          doc.text(seg.text, curX, textY);
+
+          if (seg.underline) {
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.2);
+            doc.line(curX, textY + 0.8, curX + segWidth, textY + 0.8);
+          }
+
+          if (seg.strike) {
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.25);
+            doc.line(curX, textY - 1.2, curX + segWidth, textY - 1.2);
+          }
+
+          curX += segWidth;
+        }
+        textY += lineHeight;
+      }
 
       y += rowHeight;
     });

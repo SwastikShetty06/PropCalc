@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { CalculationResult, CalculationInputs } from '@/lib/types';
 import { formatIndianCurrency } from '@/lib/calculations';
 import { downloadCostSheetPdf } from '@/lib/pdfGenerator';
+import { sanitizePointHtml, hasVisiblePointText } from '@/lib/pointFormatting';
+import { RichPointEditor } from './RichPointEditor';
 import { Printer, Download, X, Plus, Trash2 } from 'lucide-react';
 
 interface ShareModalProps {
@@ -116,7 +118,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     onPointsChange?.(points.filter((_, i) => i !== index));
   };
 
-  const validPoints = points.map((p) => p.trim()).filter(Boolean);
+  const validPoints = points.filter((p) => hasVisiblePointText(p));
   const trimmedProjectName = projectName.trim();
 
   return (
@@ -159,7 +161,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               color: 'var(--text-primary)',
               outline: 'none',
             }}
-            placeholder="e.g. Lodha Park / Oberoi Sky City"
+            placeholder="Your Project Name"
             value={projectName}
             onChange={(e) => onProjectNameChange?.(e.target.value)}
           />
@@ -328,34 +330,20 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
 
           {points.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {points.map((pt, idx) => (
-                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-muted)', width: '18px', textAlign: 'right', flexShrink: 0 }}>
-                    {idx + 1}.
-                  </span>
-                  <input
-                    type="text"
-                    style={{
-                      flex: 1,
-                      background: '#ffffff',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: 'var(--radius-xs)',
-                      padding: '7px 10px',
-                      fontSize: '13px',
-                      color: 'var(--text-primary)',
-                      outline: 'none',
-                    }}
-                    placeholder={`Enter point ${idx + 1}...`}
+                <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                  <RichPointEditor
                     value={pt}
-                    onChange={(e) => handleUpdatePoint(idx, e.target.value)}
+                    placeholder="Enter point..."
+                    onChange={(html) => handleUpdatePoint(idx, html)}
                   />
                   <button
                     type="button"
                     className="btn-icon"
-                    style={{ width: '32px', height: '32px', flexShrink: 0, color: '#ef4444' }}
+                    style={{ width: '32px', height: '32px', flexShrink: 0, color: '#ef4444', marginTop: '2px' }}
                     onClick={() => handleRemovePoint(idx)}
-                    aria-label={`Remove point ${idx + 1}`}
+                    aria-label="Remove point"
                     title="Remove point"
                   >
                     <Trash2 size={14} />
@@ -407,9 +395,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             {trimmedProjectName && (
               <div
                 style={{
-                  fontSize: '13px',
-                  fontWeight: 800,
-                  color: '#0f172a',
+                  fontSize: '16px',
+                  fontWeight: 900,
+                  color: '#000000',
                   marginBottom: '4px',
                 }}
               >
@@ -628,24 +616,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               </div>
             )}
 
-            {/* Optional Tabular Points / Notes Preview at the bottom */}
+            {/* Optional Tabular Points Preview at the bottom (no heading, no numbering) */}
             {validPoints.length > 0 && (
               <div style={{ marginTop: '12px' }}>
-                <div
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 900,
-                    textTransform: 'uppercase',
-                    color: '#000000',
-                    paddingBottom: '4px',
-                    marginBottom: '6px',
-                    borderBottom: '1.5px solid #000000',
-                  }}
-                >
-                  NOTES / POINTS
-                </div>
-
                 <table
+                  className="points-table"
                   style={{
                     width: '100%',
                     borderCollapse: 'collapse',
@@ -659,26 +634,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                       <tr key={idx}>
                         <td
                           style={{
-                            width: '26px',
-                            padding: '5px 6px',
-                            textAlign: 'center',
-                            fontWeight: 800,
-                            border: '1px solid #000000',
-                            verticalAlign: 'top',
-                          }}
-                        >
-                          {idx + 1}
-                        </td>
-                        <td
-                          style={{
                             padding: '5px 8px',
                             textAlign: 'left',
                             border: '1px solid #000000',
                             whiteSpace: 'pre-wrap',
                           }}
-                        >
-                          {pt}
-                        </td>
+                          dangerouslySetInnerHTML={{ __html: sanitizePointHtml(pt) }}
+                        />
                       </tr>
                     ))}
                   </tbody>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { CalculationInputs, CalculationResult } from '@/lib/types';
 import { formatIndianCurrency } from '@/lib/calculations';
+import { sanitizePointHtml, hasVisiblePointText } from '@/lib/pointFormatting';
 
 interface PrintTemplateProps {
   customInputs?: CalculationInputs;
@@ -44,10 +45,10 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
       {trimmedProjectName && (
         <div
           style={{
-            fontSize: '16px',
-            fontWeight: 800,
+            fontSize: '22px',
+            fontWeight: 900,
             fontFamily: 'var(--font-sans)',
-            color: '#0f172a',
+            color: '#000000',
             marginBottom: '6px',
           }}
         >
@@ -297,27 +298,14 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
         </div>
       )}
 
-      {/* Optional Tabular Points / Notes Section at the bottom */}
+      {/* Optional Tabular Points Section at the bottom (no heading, no numbering) */}
       {(() => {
-        const validPoints = (points || []).map((p) => p.trim()).filter(Boolean);
+        const validPoints = (points || []).filter((p) => hasVisiblePointText(p));
         if (validPoints.length === 0) return null;
         return (
-          <div style={{ marginTop: '20px' }}>
-            <div
-              style={{
-                fontSize: '14px',
-                fontWeight: 900,
-                fontFamily: 'var(--font-sans)',
-                textTransform: 'uppercase',
-                paddingBottom: '6px',
-                marginBottom: '8px',
-                borderBottom: '2px solid #000000',
-              }}
-            >
-              NOTES / POINTS
-            </div>
-
+          <div style={{ marginTop: '18px' }}>
             <table
+              className="points-table"
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
@@ -331,26 +319,13 @@ export const PrintTemplate: React.FC<PrintTemplateProps> = ({
                   <tr key={idx} style={{ borderBottom: '1px solid #000000' }}>
                     <td
                       style={{
-                        width: '36px',
-                        padding: '8px 10px',
-                        textAlign: 'center',
-                        fontWeight: 800,
-                        border: '1px solid #000000',
-                        verticalAlign: 'top',
-                      }}
-                    >
-                      {idx + 1}
-                    </td>
-                    <td
-                      style={{
                         padding: '8px 12px',
                         textAlign: 'left',
                         border: '1px solid #000000',
                         whiteSpace: 'pre-wrap',
                       }}
-                    >
-                      {pt}
-                    </td>
+                      dangerouslySetInnerHTML={{ __html: sanitizePointHtml(pt) }}
+                    />
                   </tr>
                 ))}
               </tbody>

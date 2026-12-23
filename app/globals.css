@@ -587,3 +587,23 @@ button:active {
     box-sizing: border-box !important;
   }
 }
+
+.rich-point-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.rich-point-input mark,
+.points-table mark {
+  background-color: #fef08a;
+  color: #090d16;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.rich-point-input s,
+.points-table s {
+  text-decoration: line-through;
+}
+
