@@ -19,6 +19,9 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
     String(inputs.currentPaymentPercent ?? 10)
   );
 
+  const [isEditingAgv, setIsEditingAgv] = useState(false);
+  const [agvInput, setAgvInput] = useState('');
+
   const [isEditingTotal, setIsEditingTotal] = useState(false);
   const [totalInput, setTotalInput] = useState('');
 
@@ -53,6 +56,14 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
   const handleRateChange = (val: string) => {
     const num = Number(val.replace(/[^0-9]/g, '')) || 0;
     updateInput('ratePerSqFt', num);
+  };
+
+  const handleAgvChange = (val: string) => {
+    const digits = val.replace(/[^0-9]/g, '');
+    setAgvInput(digits);
+    const targetAgv = digits === '' ? 0 : Number(digits);
+    const newRate = inputs.carpetArea > 0 ? Math.round(targetAgv / inputs.carpetArea) : 0;
+    updateInput('ratePerSqFt', newRate);
   };
 
   const handleLegalChange = (val: string) => {
@@ -149,14 +160,37 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
             </div>
           </div>
 
-          {/* Agreement Value (AGV) Row */}
+          {/* Agreement Value (AGV) Row (Editable) */}
           <div className="table-row" style={{ background: '#f8fafc' }}>
             <div className="row-label-col">
               <strong style={{ letterSpacing: '1px' }}>A G V</strong>
             </div>
             <div className="row-dash-col">—</div>
             <div className="row-value-col">
-              <span className="row-calc-agv">{formatIndianCurrency(result.agreementValue)}</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>₹</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Agreement Value (AGV)"
+                className="table-input-pill row-calc-agv"
+                style={{ width: '135px', background: '#ffffff' }}
+                value={
+                  isEditingAgv
+                    ? agvInput
+                      ? Number(agvInput).toLocaleString('en-IN')
+                      : ''
+                    : result.agreementValue
+                    ? result.agreementValue.toLocaleString('en-IN')
+                    : '0'
+                }
+                onFocus={() => {
+                  setIsEditingAgv(true);
+                  setAgvInput(result.agreementValue ? String(result.agreementValue) : '');
+                }}
+                onChange={(e) => handleAgvChange(e.target.value)}
+                onBlur={() => setIsEditingAgv(false)}
+                placeholder="1,59,60,000"
+              />
             </div>
           </div>
 
