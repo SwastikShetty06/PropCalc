@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { CalculationInputs } from '@/lib/types';
 import { formatIndianCurrency } from '@/lib/calculations';
-import { Sliders, RotateCcw, X, Check } from 'lucide-react';
+import { RotateCcw, X, Check } from 'lucide-react';
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -12,6 +12,59 @@ interface SettingsDrawerProps {
   onUpdateInputs: (updated: Partial<CalculationInputs>) => void;
   onResetDefaults: () => void;
 }
+
+interface SettingsNumberInputProps {
+  value: number;
+  onChange: (num: number) => void;
+  allowDecimal?: boolean;
+  placeholder?: string;
+  style?: React.CSSProperties;
+}
+
+const SettingsNumberInput: React.FC<SettingsNumberInputProps> = ({
+  value,
+  onChange,
+  allowDecimal = false,
+  placeholder = '0',
+  style,
+}) => {
+  const [text, setText] = useState<string>(value === 0 ? '' : String(value));
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    if (!isFocused) {
+      setText(value === 0 ? '' : String(value));
+    }
+  }, [value, isFocused]);
+
+  const handleChange = (raw: string) => {
+    const pattern = allowDecimal ? /^\d*\.?\d*$/ : /^\d*$/;
+    if (!pattern.test(raw)) return;
+    setText(raw);
+    if (raw === '' || raw === '.') {
+      onChange(0);
+    } else {
+      const parsed = allowDecimal ? parseFloat(raw) : parseInt(raw, 10);
+      onChange(isNaN(parsed) ? 0 : parsed);
+    }
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode={allowDecimal ? 'decimal' : 'numeric'}
+      style={style}
+      placeholder={placeholder}
+      value={text}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => {
+        setIsFocused(false);
+        setText(value === 0 ? '' : String(value));
+      }}
+      onChange={(e) => handleChange(e.target.value)}
+    />
+  );
+};
 
 export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   isOpen,
@@ -45,12 +98,11 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <input
-                  type="number"
-                  step="0.1"
-                  style={{ width: '70px', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '14px', textAlign: 'right', fontWeight: 700 }}
+                <SettingsNumberInput
+                  allowDecimal
                   value={inputs.gstPercent}
-                  onChange={(e) => onUpdateInputs({ gstPercent: Number(e.target.value) || 0 })}
+                  onChange={(num) => onUpdateInputs({ gstPercent: num })}
+                  style={{ width: '70px', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '14px', textAlign: 'right', fontWeight: 700 }}
                 />
                 <span style={{ fontSize: '13px', fontWeight: 700 }}>%</span>
               </div>
@@ -69,12 +121,11 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <input
-                  type="number"
-                  step="0.1"
-                  style={{ width: '70px', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '14px', textAlign: 'right', fontWeight: 700 }}
+                <SettingsNumberInput
+                  allowDecimal
                   value={inputs.stampDutyPercent}
-                  onChange={(e) => onUpdateInputs({ stampDutyPercent: Number(e.target.value) || 0 })}
+                  onChange={(num) => onUpdateInputs({ stampDutyPercent: num })}
+                  style={{ width: '70px', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '14px', textAlign: 'right', fontWeight: 700 }}
                 />
                 <span style={{ fontSize: '13px', fontWeight: 700 }}>%</span>
               </div>
@@ -93,12 +144,11 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <input
-                  type="number"
-                  step="1"
-                  style={{ width: '70px', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '14px', textAlign: 'right', fontWeight: 700 }}
+                <SettingsNumberInput
+                  allowDecimal
                   value={inputs.brokerageGstPercent ?? 18}
-                  onChange={(e) => onUpdateInputs({ brokerageGstPercent: Number(e.target.value) || 0 })}
+                  onChange={(num) => onUpdateInputs({ brokerageGstPercent: num })}
+                  style={{ width: '70px', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '14px', textAlign: 'right', fontWeight: 700 }}
                 />
                 <span style={{ fontSize: '13px', fontWeight: 700 }}>%</span>
               </div>
@@ -119,11 +169,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>
                   Threshold (sq.ft)
                 </label>
-                <input
-                  type="number"
-                  style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
+                <SettingsNumberInput
                   value={inputs.devChargesThreshold}
-                  onChange={(e) => onUpdateInputs({ devChargesThreshold: Number(e.target.value) || 0 })}
+                  onChange={(num) => onUpdateInputs({ devChargesThreshold: num })}
+                  style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
                 />
               </div>
 
@@ -131,11 +180,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>
                   Rate if ≥ {inputs.devChargesThreshold} (₹/sqft)
                 </label>
-                <input
-                  type="number"
-                  style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
+                <SettingsNumberInput
                   value={inputs.devChargesPsfRate}
-                  onChange={(e) => onUpdateInputs({ devChargesPsfRate: Number(e.target.value) || 0 })}
+                  onChange={(num) => onUpdateInputs({ devChargesPsfRate: num })}
+                  style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
                 />
               </div>
             </div>
@@ -144,11 +192,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>
                 Fixed Flat Amount if &lt; {inputs.devChargesThreshold} sq.ft (₹)
               </label>
-              <input
-                type="number"
-                style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
+              <SettingsNumberInput
                 value={inputs.devChargesFlatRate}
-                onChange={(e) => onUpdateInputs({ devChargesFlatRate: Number(e.target.value) || 0 })}
+                onChange={(num) => onUpdateInputs({ devChargesFlatRate: num })}
+                style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
               />
               <span style={{ fontSize: '11px', color: '#16a34a', marginTop: '3px', display: 'block', fontFamily: 'var(--font-mono)' }}>
                 {formatIndianCurrency(inputs.devChargesFlatRate)}
@@ -161,11 +208,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             <label style={{ fontSize: '13px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
               Default Reg &amp; Legal Charges (₹)
             </label>
-            <input
-              type="number"
-              style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
+            <SettingsNumberInput
               value={inputs.regLegalCharges}
-              onChange={(e) => onUpdateInputs({ regLegalCharges: Number(e.target.value) || 0 })}
+              onChange={(num) => onUpdateInputs({ regLegalCharges: num })}
+              style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
             />
           </div>
 
@@ -174,11 +220,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             <label style={{ fontSize: '13px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
               Cost Per Parking Slot (₹)
             </label>
-            <input
-              type="number"
-              style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
+            <SettingsNumberInput
               value={inputs.carParkingCostPerSlot}
-              onChange={(e) => onUpdateInputs({ carParkingCostPerSlot: Number(e.target.value) || 0 })}
+              onChange={(num) => onUpdateInputs({ carParkingCostPerSlot: num })}
+              style={{ width: '100%', background: '#ffffff', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '6px 8px', fontFamily: 'var(--font-mono)', fontSize: '13px' }}
             />
           </div>
         </div>

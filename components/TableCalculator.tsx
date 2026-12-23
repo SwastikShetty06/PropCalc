@@ -19,6 +19,9 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
     String(inputs.currentPaymentPercent ?? 10)
   );
 
+  const [isEditingTotal, setIsEditingTotal] = useState(false);
+  const [totalInput, setTotalInput] = useState('');
+
   useEffect(() => {
     const val = inputs.currentPaymentPercent ?? 10;
     const parsed = parseFloat(currentPctInput);
@@ -61,6 +64,17 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
     const num = Number(val.replace(/[^0-9]/g, '')) || 0;
     updateInput('useCustomParking', true);
     updateInput('carParkingCustomAmount', num);
+  };
+
+  const handleTotalChange = (val: string) => {
+    const digits = val.replace(/[^0-9]/g, '');
+    setTotalInput(digits);
+    const targetTotal = digits === '' ? 0 : Number(digits);
+    const fixedExtras = result.regLegalCharges + result.devChargesAmount + result.carParkingAmount;
+    const taxMultiplier = 1 + (inputs.gstPercent + inputs.stampDutyPercent) / 100;
+    const targetAgv = Math.max(0, (targetTotal - fixedExtras) / taxMultiplier);
+    const newRate = inputs.carpetArea > 0 ? Math.round(targetAgv / inputs.carpetArea) : 0;
+    updateInput('ratePerSqFt', newRate);
   };
 
   const allPlusPlusChecked = Boolean(
@@ -232,11 +246,44 @@ export const TableCalculator: React.FC<TableCalculatorProps> = ({
           {/* Total Solid Divider */}
           <div className="table-divider-solid" />
 
-          {/* Total Row */}
+          {/* Total Row (Editable for reverse PSF calculation) */}
           <div className="total-row">
-            <div className="total-label-text">Total</div>
+            <div>
+              <div className="total-label-text">Total</div>
+              <span className="row-subnote">Edit to reverse-calc PSF</span>
+            </div>
             <div className="total-equal-sign">=</div>
-            <div className="total-number-display">{formatIndianCurrency(result.grandTotal)}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span className="total-number-display" style={{ fontSize: '18px', color: 'var(--text-muted)' }}>₹</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Total amount"
+                className="table-input-pill total-number-display"
+                style={{
+                  width: '175px',
+                  background: '#ffffff',
+                  border: '1.5px solid var(--border-subtle)',
+                  padding: '6px 10px',
+                }}
+                value={
+                  isEditingTotal
+                    ? totalInput
+                      ? Number(totalInput).toLocaleString('en-IN')
+                      : ''
+                    : result.grandTotal
+                    ? result.grandTotal.toLocaleString('en-IN')
+                    : '0'
+                }
+                onFocus={() => {
+                  setIsEditingTotal(true);
+                  setTotalInput(result.grandTotal ? String(result.grandTotal) : '');
+                }}
+                onChange={(e) => handleTotalChange(e.target.value)}
+                onBlur={() => setIsEditingTotal(false)}
+                placeholder="2,00,00,000"
+              />
+            </div>
           </div>
 
           {/* Total in Words */}
